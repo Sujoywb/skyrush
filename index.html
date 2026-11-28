@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>SkyRush: Urban Escape — All-In-One Game Hub</title>
+  <title>SkyRush: Urban Escape — Playable Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: 'Space Grotesk', sans-serif;
-      background-color: #0b0416;
+      background-color: #06020c;
       color: #fff;
       margin: 0;
       padding: 0;
@@ -20,22 +20,19 @@
     .font-mono { font-family: 'JetBrains Mono', monospace; }
     .screen-view {
       display: none;
-      animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .screen-view.active {
       display: flex;
     }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-track { background: #0b0416; }
-    ::-webkit-scrollbar-thumb { background: #1e0842; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #00f3ff; }
+    canvas { touch-action: none; }
   </style>
 </head>
-<body class="flex justify-center min-h-screen bg-[#06020c]">
+<body class="flex justify-center min-h-screen">
 
   <!-- Mobile Viewport Shell -->
   <div class="w-full max-w-md min-h-screen bg-[#101c38] relative flex flex-col justify-between overflow-hidden shadow-[0_0_50px_rgba(0,243,255,0.15)] border-x border-cyan-500/25">
@@ -50,12 +47,12 @@
       <div class="flex items-center gap-2.5">
         <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1e0842] border border-cyan-400/35 text-xs font-mono text-cyan-300 shadow-[0_0_10px_rgba(0,243,255,0.2)]">
           <svg class="w-3.5 h-3.5 text-cyan-400" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          <span class="font-bold">9,999</span>
+          <span class="font-bold" id="top-energy">9,999</span>
         </div>
 
         <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1e0842] border border-purple-400/35 text-xs font-mono text-purple-300">
           <span class="text-xs">💎</span>
-          <span class="font-bold">120</span>
+          <span class="font-bold" id="top-gems">120</span>
         </div>
 
         <button onclick="switchScreen('profile')" class="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-900 to-indigo-800 border border-purple-400/50 flex items-center justify-center text-purple-200 hover:border-cyan-400 transition-all">
@@ -65,7 +62,7 @@
     </header>
 
     <!-- Master Dynamic Screen Container -->
-    <main class="flex-1 flex flex-col overflow-y-auto pb-6">
+    <main class="flex-1 flex flex-col overflow-y-auto pb-4">
 
       <!-- 1. HOME SCREEN -->
       <section id="view-home" class="screen-view active flex-col px-5 py-4 space-y-4">
@@ -95,15 +92,15 @@
         <div class="grid grid-cols-2 gap-3">
           <div class="p-3.5 rounded-xl bg-[#1e0842]/70 border border-purple-500/25">
             <span class="text-[10px] font-mono text-gray-400 uppercase block font-semibold">BEST FLIGHT DISTANCE</span>
-            <span class="text-base font-black font-mono text-cyan-300">4,820m</span>
+            <span class="text-base font-black font-mono text-cyan-300" id="home-best-dist">4,820m</span>
           </div>
           <div class="p-3.5 rounded-xl bg-[#1e0842]/70 border border-purple-500/25">
             <span class="text-[10px] font-mono text-gray-400 uppercase block font-semibold">ALL-TIME HIGH SCORE</span>
-            <span class="text-base font-black font-mono text-amber-300">84,520 PTS</span>
+            <span class="text-base font-black font-mono text-amber-300" id="home-high-score">84,520 PTS</span>
           </div>
         </div>
 
-        <button onclick="switchScreen('gameplay')" class="w-full py-4 rounded-xl bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 active:scale-[0.98] text-black font-black uppercase tracking-wider text-base shadow-[0_0_30px_rgba(0,243,255,0.45)] flex items-center justify-center gap-2 transition-all">
+        <button onclick="startGame()" class="w-full py-4 rounded-xl bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 active:scale-[0.98] text-black font-black uppercase tracking-wider text-base shadow-[0_0_30px_rgba(0,243,255,0.45)] flex items-center justify-center gap-2 transition-all">
           <svg class="w-5 h-5 fill-black" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
           ENGAGE RUN
         </button>
@@ -118,50 +115,64 @@
         </div>
       </section>
 
-      <!-- 2. GAMEPLAY RUNNER SCREEN -->
-      <section id="view-gameplay" class="screen-view flex-col px-5 py-4 space-y-4">
-        <div class="flex items-center justify-between font-mono bg-[#140039]/80 p-3 rounded-xl border border-cyan-500/25">
+      <!-- 2. GAMEPLAY RUNNER SCREEN (100% REAL PLAYABLE CANVAS) -->
+      <section id="view-gameplay" class="screen-view flex-col px-4 py-3 space-y-3">
+        <!-- Live HUD Telemetry -->
+        <div class="flex items-center justify-between font-mono bg-[#140039]/90 px-3.5 py-2.5 rounded-xl border border-cyan-500/30">
           <div>
             <span class="text-[9px] text-gray-400 uppercase tracking-widest block">DISTANCE</span>
-            <span class="text-lg font-black text-white" id="live-distance">1,420m</span>
+            <span class="text-lg font-black text-white" id="live-distance">0m</span>
           </div>
           <div class="text-center">
             <span class="text-[9px] text-cyan-400 uppercase tracking-widest block">VELOCITY</span>
-            <span class="text-xl font-black text-cyan-300 drop-shadow-[0_0_10px_rgba(0,243,255,0.4)]">240 KM/H</span>
+            <span class="text-xl font-black text-cyan-300 drop-shadow-[0_0_10px_rgba(0,243,255,0.4)]" id="live-speed">240 KM/H</span>
           </div>
-          <button onclick="switchScreen('pause')" class="w-9 h-9 rounded-xl bg-[#1e0842] border border-cyan-400/40 hover:bg-[#2b0c59] flex items-center justify-center text-cyan-300 transition-all">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-          </button>
-        </div>
-
-        <div class="relative h-64 rounded-2xl border border-cyan-500/30 bg-gradient-to-b from-[#140039] via-[#0b0416] to-[#101c38] flex flex-col justify-center items-center overflow-hidden">
-          <div class="relative z-10 flex flex-col items-center">
-            <div class="w-20 h-20 rounded-full bg-cyan-400/15 border border-cyan-400/60 flex items-center justify-center animate-pulse shadow-[0_0_25px_rgba(0,243,255,0.3)]">
-              <span class="text-4xl">🚀</span>
+          <div class="flex items-center gap-2">
+            <div class="text-right">
+              <span class="text-[9px] text-purple-400 uppercase tracking-widest block">CRYSTALS</span>
+              <span class="text-sm font-black text-purple-300" id="live-crystals">0</span>
             </div>
-            <span class="mt-3 text-[10px] font-mono text-cyan-300 tracking-widest uppercase font-bold">PILOT ENGAGED // SECTOR 07</span>
+            <button onclick="pauseGame()" class="w-8 h-8 rounded-lg bg-[#1e0842] border border-cyan-400/40 flex items-center justify-center text-cyan-300 active:scale-95 transition-all">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
           </div>
-          <button onclick="switchScreen('game-over')" class="absolute bottom-3 px-3 py-1.5 rounded-lg bg-red-950/85 border border-red-500/50 text-[10px] font-mono text-red-300 hover:bg-red-900 active:scale-95 transition-all">
-            ⚠ Simulate Crash (Game Over)
-          </button>
         </div>
 
-        <div class="space-y-2 font-mono bg-[#140039]/60 p-3.5 rounded-xl border border-purple-500/20">
+        <!-- HTML5 Interactive Runner Canvas -->
+        <div class="relative w-full h-80 rounded-2xl border-2 border-cyan-400/40 bg-black overflow-hidden shadow-[0_0_30px_rgba(0,243,255,0.2)]">
+          <canvas id="runnerCanvas" class="w-full h-full block"></canvas>
+          
+          <!-- Tap Navigation Overlay Guides -->
+          <div class="absolute inset-0 flex justify-between pointer-events-none opacity-40">
+            <div class="w-1/3 border-r border-cyan-500/20 flex items-center justify-start pl-3 text-cyan-300 text-xs font-mono font-bold">◀ TAP LEFT</div>
+            <div class="w-1/3 flex items-center justify-center text-cyan-300/40 text-[10px] font-mono">DODGE</div>
+            <div class="w-1/3 border-l border-cyan-500/20 flex items-center justify-end pr-3 text-cyan-300 text-xs font-mono font-bold">TAP RIGHT ▶</div>
+          </div>
+        </div>
+
+        <!-- Overdrive Meter -->
+        <div class="space-y-1.5 font-mono bg-[#140039]/70 px-3.5 py-2.5 rounded-xl border border-purple-500/30">
           <div class="flex justify-between items-center text-xs">
-            <span class="text-amber-300 font-bold">⚡ OVERDRIVE CHARGE</span>
-            <span class="text-cyan-300 font-bold">85% READY</span>
+            <span class="text-amber-300 font-bold" id="overdrive-label">⚡ OVERDRIVE CHARGE</span>
+            <span class="text-cyan-300 font-bold" id="overdrive-text">READY (100%)</span>
           </div>
           <div class="w-full h-2 rounded-full bg-purple-950 overflow-hidden">
-            <div class="w-[85%] h-full bg-gradient-to-r from-amber-400 via-orange-400 to-cyan-400 rounded-full"></div>
+            <div class="w-full h-full bg-gradient-to-r from-amber-400 via-orange-400 to-cyan-400 rounded-full transition-all duration-200" id="overdrive-bar"></div>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 font-mono">
-          <button onclick="boostSpeed()" class="py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-black font-black uppercase tracking-wider text-xs shadow-[0_0_15px_rgba(245,158,11,0.35)] active:scale-95 transition-all">
-            ⚡ OVERBOOST
+        <!-- Manual Action Buttons & D-Pad for Touch Accessibility -->
+        <div class="grid grid-cols-3 gap-2 font-mono">
+          <button onclick="movePlayerLeft()" class="py-3 rounded-xl bg-[#1e0842] border border-cyan-400/40 text-cyan-300 font-black text-sm uppercase active:bg-cyan-500 active:text-black transition-all flex items-center justify-center gap-1 shadow-[0_0_15px_rgba(0,243,255,0.15)]">
+            ◀ LEFT
           </button>
-          <button onclick="switchScreen('pause')" class="py-3 rounded-xl bg-[#1e0842] border border-cyan-400/30 text-cyan-300 font-bold text-xs uppercase hover:bg-[#2b0c59] active:scale-95 transition-all">
-            ❚❚ PAUSE RUN
+          
+          <button onclick="triggerOverboost()" class="py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-black font-black uppercase tracking-wider text-xs shadow-[0_0_20px_rgba(245,158,11,0.4)] active:scale-95 transition-all flex items-center justify-center">
+            ⚡ BOOST
+          </button>
+          
+          <button onclick="movePlayerRight()" class="py-3 rounded-xl bg-[#1e0842] border border-cyan-400/40 text-cyan-300 font-black text-sm uppercase active:bg-cyan-500 active:text-black transition-all flex items-center justify-center gap-1 shadow-[0_0_15px_rgba(0,243,255,0.15)]">
+            RIGHT ▶
           </button>
         </div>
       </section>
@@ -174,21 +185,21 @@
         </div>
 
         <div class="rounded-2xl bg-gradient-to-b from-[#24005b]/90 to-[#140039]/95 border border-purple-500/30 p-5 text-center shadow-[0_0_20px_rgba(217,70,239,0.18)]">
-          <span class="text-[10px] font-mono tracking-widest text-cyan-400 uppercase font-bold">FINAL SCORE</span>
-          <div class="text-3xl font-black font-mono text-white tracking-tight mt-1 drop-shadow-[0_0_12px_rgba(0,243,255,0.4)]">84,520</div>
+          <span class="text-[10px] font-mono tracking-widest text-cyan-400 uppercase font-bold">YOUR RUN SCORE</span>
+          <div class="text-3xl font-black font-mono text-white tracking-tight mt-1 drop-shadow-[0_0_12px_rgba(0,243,255,0.4)]" id="over-score">0</div>
           <div class="grid grid-cols-2 gap-3 mt-4 text-xs font-mono">
             <div class="p-2.5 rounded-xl bg-[#1e0842]/70 border border-purple-500/20">
-              <span class="text-gray-400 block text-[10px]">DISTANCE</span>
-              <span class="font-bold text-white text-sm">3,480m</span>
+              <span class="text-gray-400 block text-[10px]">DISTANCE FLOWN</span>
+              <span class="font-bold text-white text-sm" id="over-distance">0m</span>
             </div>
             <div class="p-2.5 rounded-xl bg-[#1e0842]/70 border border-purple-500/20">
-              <span class="text-gray-400 block text-[10px]">CRYSTALS</span>
-              <span class="font-bold text-cyan-300 text-sm">348</span>
+              <span class="text-gray-400 block text-[10px]">CRYSTALS EARNED</span>
+              <span class="font-bold text-cyan-300 text-sm" id="over-crystals">0</span>
             </div>
           </div>
         </div>
 
-        <button onclick="switchScreen('gameplay')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-black font-black uppercase tracking-wider text-sm shadow-[0_0_20px_rgba(245,158,11,0.4)] active:scale-[0.98] transition-all">
+        <button onclick="startGame()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-black font-black uppercase tracking-wider text-sm shadow-[0_0_20px_rgba(245,158,11,0.4)] active:scale-[0.98] transition-all">
           PLAY AGAIN
         </button>
         <button onclick="switchScreen('home')" class="w-full py-3 rounded-xl bg-[#1e0842] border border-cyan-400/30 text-cyan-300 hover:border-cyan-400 font-bold text-xs uppercase active:scale-[0.98] transition-all">
@@ -205,8 +216,8 @@
 
         <div class="p-4 rounded-2xl bg-[#140039]/80 border border-cyan-500/20 grid grid-cols-2 gap-3 text-center font-mono">
           <div class="p-2.5 rounded-xl bg-purple-950/40 border border-purple-500/20">
-            <span class="text-[10px] text-gray-400 block uppercase">DISTANCE</span>
-            <span class="text-sm font-bold text-cyan-300">4,820m</span>
+            <span class="text-[10px] text-gray-400 block uppercase">CURRENT DISTANCE</span>
+            <span class="text-sm font-bold text-cyan-300" id="pause-distance">0m</span>
           </div>
           <div class="p-2.5 rounded-xl bg-purple-950/40 border border-purple-500/20">
             <span class="text-[10px] text-gray-400 block uppercase">MULTIPLIER</span>
@@ -214,7 +225,7 @@
           </div>
         </div>
 
-        <button onclick="switchScreen('gameplay')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 text-black font-black uppercase text-sm shadow-[0_0_20px_rgba(0,243,255,0.4)] active:scale-[0.98] transition-all">
+        <button onclick="resumeGame()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 text-black font-black uppercase text-sm shadow-[0_0_20px_rgba(0,243,255,0.4)] active:scale-[0.98] transition-all">
           RESUME RUN
         </button>
         <button onclick="switchScreen('home')" class="w-full py-3 rounded-xl bg-[#1e0842] border border-red-500/30 text-red-400 font-bold text-xs uppercase active:scale-[0.98] transition-all">
@@ -236,7 +247,7 @@
           </div>
           <h3 class="text-sm font-black text-cyan-400 uppercase tracking-wide">AERO PROTOCOL // CYBER RIG</h3>
           <p class="text-[10px] text-gray-300">Quantum nanite wingset. +25% Glider Duration.</p>
-          <button onclick="alert('Item Acquired!')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-black font-black text-xs uppercase shadow-[0_0_12px_rgba(0,243,255,0.4)] active:scale-95 transition-all">
+          <button onclick="alert('Item Acquired into Armory!')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-black font-black text-xs uppercase shadow-[0_0_12px_rgba(0,243,255,0.4)] active:scale-95 transition-all">
             ACQUIRE NOW
           </button>
         </div>
@@ -245,14 +256,14 @@
           <span class="text-xs font-black tracking-widest text-cyan-400 uppercase block">CYBERWARE UPGRADES</span>
           <div class="grid grid-cols-2 gap-3">
             <div class="p-3 rounded-2xl bg-[#1e0842]/70 border border-purple-500/20 space-y-2">
-              <h4 class="text-xs font-bold text-white">Crystal Pulse</h4>
+              <h4 class="text-xs font-bold text-white">Crystal Magnet</h4>
               <p class="text-[10px] text-cyan-300 font-mono">Radius +12m</p>
-              <button onclick="alert('Upgraded!')" class="w-full py-1.5 rounded-lg bg-[#2b0c59] text-cyan-300 text-xs font-bold">⚡ 2,500</button>
+              <button onclick="alert('Crystal Magnet Upgraded!')" class="w-full py-1.5 rounded-lg bg-[#2b0c59] text-cyan-300 text-xs font-bold hover:bg-cyan-500 hover:text-black">⚡ 2,500</button>
             </div>
             <div class="p-3 rounded-2xl bg-[#1e0842]/70 border border-purple-500/20 space-y-2">
               <h4 class="text-xs font-bold text-white">Aero Wings</h4>
               <p class="text-[10px] text-cyan-300 font-mono">Boost +4.5s</p>
-              <button onclick="alert('Upgraded!')" class="w-full py-1.5 rounded-lg bg-[#2b0c59] text-cyan-300 text-xs font-bold">⚡ 4,000</button>
+              <button onclick="alert('Aero Wings Upgraded!')" class="w-full py-1.5 rounded-lg bg-[#2b0c59] text-cyan-300 text-xs font-bold hover:bg-cyan-500 hover:text-black">⚡ 4,000</button>
             </div>
           </div>
         </div>
@@ -263,12 +274,12 @@
         <div class="p-4 rounded-2xl bg-gradient-to-b from-[#24005b]/80 to-[#140039]/90 border border-purple-500/30 space-y-3 font-mono">
           <span class="text-xs text-cyan-400 font-bold uppercase block tracking-wide">🔊 AUDIO TELEMETRY</span>
           <div class="flex justify-between text-xs">
-            <span class="text-gray-300">Master Output</span>
-            <span class="text-cyan-300">85%</span>
+            <span class="text-gray-300">Synth Sound FX</span>
+            <span class="text-cyan-300" id="sound-status">ENABLED</span>
           </div>
-          <div class="w-full h-1.5 rounded-full bg-purple-950 overflow-hidden">
-            <div class="w-[85%] h-full bg-gradient-to-r from-cyan-400 to-purple-400 rounded-full"></div>
-          </div>
+          <button onclick="toggleAudio()" class="w-full py-2 rounded-lg bg-[#1e0842] border border-cyan-400/40 text-cyan-300 text-xs font-bold uppercase">
+            Toggle Synth Audio
+          </button>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#140039]/90 border border-cyan-500/20 space-y-2 font-mono">
@@ -283,8 +294,8 @@
         <div class="p-4 rounded-2xl bg-[#140039]/90 border border-purple-500/20 space-y-2 font-mono">
           <span class="text-xs text-cyan-400 font-bold uppercase block tracking-wide">🕹️ FLIGHT CONTROLS</span>
           <div class="grid grid-cols-2 gap-2 text-center text-xs">
-            <button class="p-2 rounded-xl bg-purple-900/60 border border-cyan-400 text-cyan-300 font-bold">SWIPE GESTURE</button>
-            <button class="p-2 rounded-xl bg-[#1e0842] text-gray-400">VIRTUAL D-PAD</button>
+            <button class="p-2 rounded-xl bg-purple-900/60 border border-cyan-400 text-cyan-300 font-bold">TOUCH / SWIPE</button>
+            <button class="p-2 rounded-xl bg-[#1e0842] text-gray-400">KEYBOARD ARROWS</button>
           </div>
         </div>
       </section>
@@ -307,7 +318,7 @@
           </div>
           <div class="flex justify-between items-center text-xs">
             <span class="text-gray-400">ACCOUNT STATUS</span>
-            <span class="text-emerald-400 font-bold">CLOUD SYNCED (ONLINE)</span>
+            <span class="text-emerald-400 font-bold">ONLINE &amp; SYNCED</span>
           </div>
         </div>
 
@@ -325,8 +336,8 @@
         <span class="text-[10px] font-bold">Home</span>
       </button>
 
-      <button onclick="switchScreen('gameplay')" id="nav-gameplay" class="flex flex-col items-center text-gray-400 hover:text-cyan-400 transition-colors">
-        <svg class="w-5 h-5 mb-0.5" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      <button onclick="startGame()" id="nav-gameplay" class="flex flex-col items-center text-gray-400 hover:text-cyan-400 transition-colors">
+        <svg class="w-5 h-5 mb-0.5" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
         <span class="text-[10px] font-bold">Play</span>
       </button>
 
@@ -343,8 +354,13 @@
 
   </div>
 
+  <!-- SCRIPT ENGINE: TAB MANAGER + PLAYABLE CANVAS RUNNER ENGINE -->
   <script>
+    // Tab switching router
     function switchScreen(viewId) {
+      if (gameRunning && viewId !== 'gameplay') {
+        gamePaused = true;
+      }
       document.querySelectorAll('.screen-view').forEach(el => el.classList.remove('active'));
       const target = document.getElementById('view-' + viewId);
       if (target) {
@@ -377,12 +393,394 @@
       });
     }
 
-    function boostSpeed() {
-      const distEl = document.getElementById('live-distance');
-      if (distEl) {
-        let current = parseInt(distEl.innerText.replace('m', '')) || 1420;
-        distEl.innerText = (current + 250) + 'm';
+    // Web Audio Synthesizer (Zero External Dependencies)
+    let audioEnabled = true;
+    let audioCtx = null;
+    function playSynth(type) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const t = audioCtx.currentTime;
+
+        if (type === 'crystal') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(580, t);
+          osc.frequency.exponentialRampToValueAtTime(1160, t + 0.15);
+          gain.gain.setValueAtTime(0.2, t);
+          gain.gain.linearRampToValueAtTime(0.01, t + 0.15);
+          osc.start(t);
+          osc.stop(t + 0.15);
+        } else if (type === 'boost') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, t);
+          osc.frequency.linearRampToValueAtTime(800, t + 0.3);
+          gain.gain.setValueAtTime(0.3, t);
+          gain.gain.linearRampToValueAtTime(0.01, t + 0.3);
+          osc.start(t);
+          osc.stop(t + 0.3);
+        } else if (type === 'crash') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(120, t);
+          osc.frequency.exponentialRampToValueAtTime(30, t + 0.35);
+          gain.gain.setValueAtTime(0.4, t);
+          gain.gain.linearRampToValueAtTime(0.01, t + 0.35);
+          osc.start(t);
+          osc.stop(t + 0.35);
+        }
+      } catch(e) {}
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      document.getElementById('sound-status').innerText = audioEnabled ? 'ENABLED' : 'MUTED';
+    }
+
+    // ==========================================
+    // 2D/3D CYBERPUNK RUNNER CANVAS GAME ENGINE
+    // ==========================================
+    const canvas = document.getElementById('runnerCanvas');
+    const ctx = canvas.getContext('2d');
+    let animId = null;
+    let gameRunning = false;
+    let gamePaused = false;
+
+    // Game Variables
+    let distance = 0;
+    let crystalsCollected = 0;
+    let speed = 4;
+    let overdrive = 100;
+    let isBoosting = false;
+    let boostTimer = 0;
+
+    // 3 Lanes (0 = Left, 1 = Center, 2 = Right)
+    let currentLane = 1; 
+    let playerX = 0;
+    let targetX = 0;
+    let laneWidth = 0;
+
+    // Game Entities
+    let obstacles = [];
+    let items = [];
+    let particles = [];
+    let starfield = [];
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+      laneWidth = canvas.width / 3;
+      targetX = (currentLane + 0.5) * laneWidth;
+      if (playerX === 0) playerX = targetX;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function initStars() {
+      starfield = [];
+      for (let i = 0; i < 45; i++) {
+        starfield.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          speed: 1 + Math.random() * 3,
+          size: 1 + Math.random() * 2
+        });
       }
+    }
+
+    function startGame() {
+      switchScreen('gameplay');
+      resizeCanvas();
+      initStars();
+      currentLane = 1;
+      targetX = (currentLane + 0.5) * laneWidth;
+      playerX = targetX;
+      distance = 0;
+      crystalsCollected = 0;
+      speed = 4.5;
+      overdrive = 100;
+      isBoosting = false;
+      obstacles = [];
+      items = [];
+      particles = [];
+      gameRunning = true;
+      gamePaused = false;
+
+      if (animId) cancelAnimationFrame(animId);
+      lastFrameTime = performance.now();
+      gameLoop();
+    }
+
+    function pauseGame() {
+      if (!gameRunning) return;
+      gamePaused = true;
+      document.getElementById('pause-distance').innerText = Math.floor(distance) + 'm';
+      switchScreen('pause');
+    }
+
+    function resumeGame() {
+      switchScreen('gameplay');
+      gamePaused = false;
+      lastFrameTime = performance.now();
+      gameLoop();
+    }
+
+    function movePlayerLeft() {
+      if (currentLane > 0) {
+        currentLane--;
+        targetX = (currentLane + 0.5) * laneWidth;
+      }
+    }
+
+    function movePlayerRight() {
+      if (currentLane < 2) {
+        currentLane++;
+        targetX = (currentLane + 0.5) * laneWidth;
+      }
+    }
+
+    // Touch & Mouse Handling on Canvas (Tap left side or right side)
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      if (clickX < canvas.width * 0.45) {
+        movePlayerLeft();
+      } else if (clickX > canvas.width * 0.55) {
+        movePlayerRight();
+      }
+    });
+
+    // Keyboard support (Arrow keys and A/D)
+    window.addEventListener('keydown', (e) => {
+      if (!gameRunning || gamePaused) return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') movePlayerLeft();
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') movePlayerRight();
+      if (e.key === ' ' || e.key === 'ArrowUp') triggerOverboost();
+    });
+
+    function triggerOverboost() {
+      if (overdrive >= 30 && !isBoosting) {
+        isBoosting = true;
+        boostTimer = 180; // 3 seconds at 60fps
+        playSynth('boost');
+      }
+    }
+
+    let spawnTimer = 0;
+    let lastFrameTime = performance.now();
+
+    function gameLoop() {
+      if (!gameRunning || gamePaused) return;
+
+      // Smooth lane movement interpolation
+      playerX += (targetX - playerX) * 0.22;
+
+      // Distance & Speed
+      const currentSpeed = isBoosting ? speed * 1.8 : speed;
+      distance += (currentSpeed * 0.2);
+      speed = 4.5 + Math.min(distance / 800, 4.5);
+
+      if (isBoosting) {
+        boostTimer--;
+        overdrive = Math.max(0, overdrive - 0.55);
+        if (boostTimer <= 0 || overdrive <= 0) {
+          isBoosting = false;
+        }
+      } else {
+        overdrive = Math.min(100, overdrive + 0.08);
+      }
+
+      // Update Telemetry UI
+      document.getElementById('live-distance').innerText = Math.floor(distance) + 'm';
+      document.getElementById('live-speed').innerText = Math.floor(currentSpeed * 45) + ' KM/H';
+      document.getElementById('live-crystals').innerText = crystalsCollected;
+      
+      const odBar = document.getElementById('overdrive-bar');
+      const odText = document.getElementById('overdrive-text');
+      if (odBar && odText) {
+        odBar.style.width = overdrive + '%';
+        odText.innerText = isBoosting ? '⚡ ACTIVE WARP' : Math.floor(overdrive) + '% READY';
+      }
+
+      // Spawning Obstacles & Crystals
+      spawnTimer++;
+      if (spawnTimer % 45 === 0) {
+        const lane = Math.floor(Math.random() * 3);
+        const isItem = Math.random() > 0.45;
+        if (isItem) {
+          items.push({
+            x: (lane + 0.5) * laneWidth,
+            y: -20,
+            size: 10,
+            pulse: 0
+          });
+        } else {
+          obstacles.push({
+            x: (lane + 0.5) * laneWidth,
+            y: -30,
+            width: laneWidth * 0.65,
+            height: 20
+          });
+        }
+      }
+
+      // Clear Canvas
+      ctx.fillStyle = '#080114';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw Grid Speed Lines
+      ctx.strokeStyle = 'rgba(0, 243, 255, 0.12)';
+      ctx.lineWidth = 1.5;
+      for (let i = 1; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * laneWidth, 0);
+        ctx.lineTo(i * laneWidth, canvas.height);
+        ctx.stroke();
+      }
+
+      // Starfield / Warp Effect
+      starfield.forEach(s => {
+        s.y += s.speed * (isBoosting ? 2.5 : 1);
+        if (s.y > canvas.height) {
+          s.y = 0;
+          s.x = Math.random() * canvas.width;
+        }
+        ctx.fillStyle = isBoosting ? '#00f3ff' : '#a855f7';
+        ctx.fillRect(s.x, s.y, s.size, s.size * (isBoosting ? 4 : 1));
+      });
+
+      // Update & Draw Items (Crystals)
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += currentSpeed;
+        it.pulse += 0.08;
+
+        // Magnetism during boost
+        if (isBoosting) {
+          it.x += (playerX - it.x) * 0.15;
+        }
+
+        // Draw glowing crystal
+        ctx.save();
+        ctx.translate(it.x, it.y);
+        ctx.fillStyle = '#00f3ff';
+        ctx.shadowColor = '#00f3ff';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.moveTo(0, -9);
+        ctx.lineTo(7, 0);
+        ctx.lineTo(0, 9);
+        ctx.lineTo(-7, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Collect Collision
+        const pY = canvas.height - 45;
+        const dist = Math.hypot(it.x - playerX, it.y - pY);
+        if (dist < 32) {
+          crystalsCollected++;
+          playSynth('crystal');
+          items.splice(i, 1);
+          continue;
+        }
+
+        if (it.y > canvas.height + 20) items.splice(i, 1);
+      }
+
+      // Update & Draw Obstacles (Cyber Laser Barriers)
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const ob = obstacles[i];
+        ob.y += currentSpeed;
+
+        ctx.save();
+        ctx.fillStyle = '#ef4444';
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = isBoosting ? 4 : 15;
+        ctx.fillRect(ob.x - ob.width / 2, ob.y, ob.width, ob.height);
+        
+        // Caution Warning Stripes
+        ctx.fillStyle = '#ffedd5';
+        ctx.fillRect(ob.x - ob.width / 4, ob.y + 4, ob.width / 2, ob.height - 8);
+        ctx.restore();
+
+        // Player Collision Detection
+        const pY = canvas.height - 45;
+        if (
+          Math.abs(ob.y - pY) < 22 &&
+          Math.abs(ob.x - playerX) < (ob.width / 2 + 12)
+        ) {
+          if (isBoosting) {
+            // Invincible during Overdrive -> Smashing barrier!
+            playSynth('crystal');
+            obstacles.splice(i, 1);
+            continue;
+          } else {
+            // Crash & Game Over!
+            gameOver();
+            return;
+          }
+        }
+
+        if (ob.y > canvas.height + 30) obstacles.splice(i, 1);
+      }
+
+      // Draw Player Spaceship / Glider
+      const pY = canvas.height - 45;
+
+      // Thruster Flame Particle trail
+      ctx.fillStyle = isBoosting ? '#38bdf8' : '#f59e0b';
+      ctx.shadowColor = ctx.fillStyle;
+      ctx.shadowBlur = 15;
+      ctx.beginPath();
+      ctx.arc(playerX, pY + 18, 4 + Math.random() * 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ship Hull & Wings
+      ctx.save();
+      ctx.translate(playerX, pY);
+      ctx.fillStyle = isBoosting ? '#00f3ff' : '#67e8f9';
+      ctx.shadowColor = '#00f3ff';
+      ctx.shadowBlur = 18;
+
+      ctx.beginPath();
+      ctx.moveTo(0, -18);         // Nose
+      ctx.lineTo(16, 14);         // Right Wing
+      ctx.lineTo(5, 10);          // Right Engine
+      ctx.lineTo(0, 15);          // Center Exhaust
+      ctx.lineTo(-5, 10);         // Left Engine
+      ctx.lineTo(-16, 14);        // Left Wing
+      ctx.closePath();
+      ctx.fill();
+
+      // Cockpit Glow
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(0, -3, 3, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      animId = requestAnimationFrame(gameLoop);
+    }
+
+    function gameOver() {
+      gameRunning = false;
+      playSynth('crash');
+      
+      const finalScore = Math.floor(distance * 15 + crystalsCollected * 100);
+      document.getElementById('over-score').innerText = finalScore.toLocaleString();
+      document.getElementById('over-distance').innerText = Math.floor(distance) + 'm';
+      document.getElementById('over-crystals').innerText = crystalsCollected;
+
+      // Update High Scores if beaten
+      const best = parseInt(document.getElementById('home-best-dist').innerText) || 4820;
+      if (distance > best) {
+        document.getElementById('home-best-dist').innerText = Math.floor(distance) + 'm';
+      }
+
+      switchScreen('game-over');
     }
 
     function setFps(btn) {
